@@ -49,6 +49,7 @@
   let cliquesAvatar = 0;
   let ultimaReacaoAvatar = null;
   let temporizadorReacaoAvatar = null;
+  let temporizadorPosicaoBalao = null;
   let temporizadorPiscada = null;
   let temporizadoresPiscada = [];
   let quadroPiscada = null;
@@ -61,9 +62,26 @@
     avatarReaction.textContent = "";
   }
 
+  function posicionarBalaoAvatar() {
+    if (!widget.classList.contains("has-avatar-reaction")) return;
+    // Mede o balão na posição padrão (acima do avatar); se não couber na
+    // janela, o CSS o move para baixo do cabeçalho.
+    widget.classList.remove("is-avatar-reaction-below");
+    const caixa = avatarReaction.getBoundingClientRect();
+    const cabeAcima =
+      caixa.top >= 8 && caixa.left >= 0 && caixa.right <= window.innerWidth;
+    widget.classList.toggle("is-avatar-reaction-below", !cabeAcima);
+  }
+
+  function reavaliarBalaoAvatar() {
+    window.clearTimeout(temporizadorPosicaoBalao);
+    temporizadorPosicaoBalao = window.setTimeout(posicionarBalaoAvatar, 260);
+  }
+
   function mostrarFalaAvatar(frase) {
     avatarReaction.textContent = frase;
     widget.classList.add("has-avatar-reaction");
+    posicionarBalaoAvatar();
     window.clearTimeout(temporizadorReacaoAvatar);
     temporizadorReacaoAvatar = window.setTimeout(ocultarReacaoAvatar, 3200);
   }
@@ -190,11 +208,11 @@
 
   function alternarExpansao() {
     const expandido = widget.classList.toggle("is-expanded");
-    expandButton.setAttribute("aria-pressed", String(expandido));
     expandButton.setAttribute(
       "aria-label",
       expandido ? "Reduzir chat" : "Expandir chat",
     );
+    reavaliarBalaoAvatar();
   }
 
   function fecharWidget(devolverFoco = true) {
@@ -202,7 +220,6 @@
     widget.classList.remove("is-open");
     pararPiscadasAvatar();
     widget.classList.remove("is-expanded");
-    expandButton.setAttribute("aria-pressed", "false");
     expandButton.setAttribute("aria-label", "Expandir chat");
     launcher.setAttribute("aria-expanded", "false");
     panel.setAttribute("aria-hidden", "true");
@@ -285,6 +302,7 @@
   avatarButton.addEventListener("animationend", () => {
     avatarButton.classList.remove("is-reacting", "is-reacting-on-open");
   });
+  window.addEventListener("resize", reavaliarBalaoAvatar);
   closeButton.addEventListener("click", () => fecharWidget());
   expandButton.addEventListener("click", alternarExpansao);
 

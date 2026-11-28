@@ -100,21 +100,42 @@ btns.forEach((b) =>
   }),
 );
 
+// acessibilidade: marca os campos inválidos, liga cada um à mensagem e foca o primeiro
+function marcarInvalidos(form, mensagem, invalidos) {
+  [...form.elements].forEach(desmarcar);
+  invalidos.forEach((campo) => {
+    campo.setAttribute("aria-invalid", "true");
+    campo.setAttribute("aria-describedby", mensagem.id);
+  });
+  if (invalidos.length) invalidos[0].focus();
+}
+function desmarcar(campo) {
+  campo.removeAttribute("aria-invalid");
+  campo.removeAttribute("aria-describedby");
+}
+["form", "pedido"].forEach((id) =>
+  ["input", "change"].forEach((tipo) =>
+    document.getElementById(id).addEventListener(tipo, (e) => desmarcar(e.target)),
+  ),
+);
+
 // formulário de contato (envia para o back-end)
 document.getElementById("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target,
     ok = document.getElementById("ok");
-  if (
-    !f.nome.value.trim() ||
-    !f.email.validity.valid ||
-    !f.email.value ||
-    !f.msg.value.trim()
-  ) {
+  const invalidos = [
+    !f.nome.value.trim() && f.nome,
+    (!f.email.validity.valid || !f.email.value) && f.email,
+    !f.msg.value.trim() && f.msg,
+  ].filter(Boolean);
+  if (invalidos.length) {
     ok.style.color = "#F2B134";
     ok.textContent = "Preencha nome, e-mail válido e mensagem.";
+    marcarInvalidos(f, ok, invalidos);
     return;
   }
+  marcarInvalidos(f, ok, []);
   ok.style.color = "#C9D2E3";
   ok.textContent = "Enviando...";
   try {
@@ -178,17 +199,19 @@ document.getElementById("pedido").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target,
     ok = document.getElementById("okPedido");
-  if (
-    !f.produto_id.value ||
-    !f.nome.value.trim() ||
-    !f.email.value ||
-    !f.email.validity.valid ||
-    f.quantidade.value < 1
-  ) {
+  const invalidos = [
+    !f.produto_id.value && f.produto_id,
+    f.quantidade.value < 1 && f.quantidade,
+    !f.nome.value.trim() && f.nome,
+    (!f.email.value || !f.email.validity.valid) && f.email,
+  ].filter(Boolean); // na ordem em que aparecem na tela
+  if (invalidos.length) {
     ok.style.color = "#B3261E";
     ok.textContent = "Preencha todos os campos corretamente.";
+    marcarInvalidos(f, ok, invalidos);
     return;
   }
+  marcarInvalidos(f, ok, []);
   ok.style.color = "#4B566B";
   ok.textContent = "Enviando...";
   try {

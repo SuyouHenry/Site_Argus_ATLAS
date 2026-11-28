@@ -12,9 +12,26 @@
   --argo-lilac: #f1f0ff;
   --argo-line: #e5e7f0;
   --argo-paper: #fff;
+  /* Escala do botão flutuante e do avatar: tudo que depende deles usa estas variáveis */
+  --argo-launcher-size: 58px;
+  --argo-launcher-avatar: 48px;
+  --argo-launcher-dot: 10px;
+  --argo-launcher-right: 28px;
+  --argo-launcher-bottom: 26px;
+  --argo-help-gap: 17px;
+  --argo-mark-size: 48px;
+  --argo-mark-radius: 19px;
   font-family: "Instrument Sans", system-ui, sans-serif;
   color: var(--argo-ink);
   padding: 0;
+}
+
+@media (min-width: 1024px) {
+  .argo-widget {
+    --argo-launcher-size: 68px;
+    --argo-launcher-avatar: 58px;
+    --argo-launcher-dot: 12px;
+  }
 }
 
 .argo-widget button,
@@ -28,14 +45,14 @@
 
 .argo-launcher {
   position: fixed;
-  right: 28px;
-  bottom: 26px;
+  right: var(--argo-launcher-right);
+  bottom: var(--argo-launcher-bottom);
   z-index: 30;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 58px;
+  width: var(--argo-launcher-size);
+  height: var(--argo-launcher-size);
   border: 0;
   border-radius: 999px;
   padding: 0;
@@ -54,8 +71,8 @@
   position: absolute;
   top: 3px;
   right: 3px;
-  width: 10px;
-  height: 10px;
+  width: var(--argo-launcher-dot);
+  height: var(--argo-launcher-dot);
   border: 2px solid #fff;
   border-radius: 50%;
   background: #e14b56;
@@ -103,8 +120,8 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
 
 .argo-launcher-avatar {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: var(--argo-launcher-avatar);
+  height: var(--argo-launcher-avatar);
   object-fit: contain;
   pointer-events: none;
 }
@@ -115,10 +132,14 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
 
 .argo-help {
   position: fixed;
-  right: 28px;
-  bottom: 101px;
+  right: var(--argo-launcher-right);
+  bottom: calc(
+    var(--argo-launcher-bottom) + var(--argo-launcher-size) +
+      var(--argo-help-gap)
+  );
   z-index: 29;
   width: 225px;
+  max-width: calc(100vw - var(--argo-launcher-right) - 17px);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -138,7 +159,7 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
 .argo-help::after {
   content: "";
   position: absolute;
-  right: 24px;
+  right: calc(var(--argo-launcher-size) / 2 - 5px);
   bottom: -6px;
   width: 10px;
   height: 10px;
@@ -256,19 +277,19 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
 .argo-avatar-anchor {
   position: relative;
   flex: none;
-  width: 37px;
-  height: 37px;
+  width: var(--argo-mark-size);
+  height: var(--argo-mark-size);
 }
 
 .argo-mark {
   display: grid;
   place-items: center;
   flex: none;
-  width: 37px;
-  height: 37px;
+  width: var(--argo-mark-size);
+  height: var(--argo-mark-size);
   padding: 0;
   border: 1px solid #ffffff50;
-  border-radius: 15px;
+  border-radius: var(--argo-mark-radius);
   background: #ffffff18;
   color: inherit;
   cursor: pointer;
@@ -279,7 +300,7 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 14px;
+  border-radius: calc(var(--argo-mark-radius) - 1px);
 }
 
 .argo-mark .eye-open,
@@ -349,10 +370,16 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
   display: none;
   position: absolute;
   z-index: 5;
-  left: -62px;
-  bottom: calc(100% + 7px);
+  /* Padrão: acima da cabeça do Argô. As medidas acompanham --argo-mark-size
+     (com 37px reproduzem exatamente o posicionamento original). */
+  left: calc(-1 * (var(--argo-mark-size) + 25px));
+  bottom: calc(100% + 7px + (var(--argo-mark-size) - 37px) / 2);
   width: fit-content;
-  max-width: min(calc(100% + 62px), calc(100vw - 64px));
+  max-width: min(
+    calc(100% + var(--argo-mark-size) + 25px),
+    calc(100vw - 64px)
+  );
+  pointer-events: none;
   padding: 7px 10px;
   border: 1px solid #e5e7f0;
   border-radius: 12px;
@@ -370,7 +397,7 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
   content: "";
   position: absolute;
   bottom: -6px;
-  left: 30px;
+  left: calc(var(--argo-mark-size) / 2 + 11px);
   width: 8px;
   height: 8px;
   transform: rotate(45deg);
@@ -383,10 +410,45 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
   display: block;
 }
 
+/* Sem espaço acima do avatar (decidido por posicionarBalaoAvatar, no chat.js):
+   o balão aparece logo abaixo do cabeçalho, sempre dentro do painel. */
+.argo-widget.is-avatar-reaction-below .argo-avatar-reaction {
+  /* Abaixo do avatar, com a mesma folga (~8px) do balão quando fica acima.
+     Avatar e título são centralizados no cabeçalho, então a borda inferior
+     do avatar fica a (--argo-mark-size / 2) abaixo da base do título. */
+  top: calc(100% + var(--argo-mark-size) / 2 + 8px);
+  bottom: auto;
+  left: calc(-1 * (var(--argo-mark-size) + 9px));
+  width: max-content;
+  max-width: min(240px, calc(100vw - 32px));
+  animation-name: argo-avatar-reaction-in-below;
+}
+
+.argo-widget.is-avatar-reaction-below .argo-avatar-reaction::before {
+  top: -5px;
+  bottom: auto;
+  left: calc(var(--argo-mark-size) / 2 - 5px);
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 1px solid #e5e7f0;
+  border-top: 1px solid #e5e7f0;
+}
+
 @keyframes argo-avatar-reaction-in {
   from {
     opacity: 0;
     transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes argo-avatar-reaction-in-below {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -498,7 +560,7 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
   justify-content: center;
   gap: 10px;
   margin: 0 0 1px;
-  color: #888da0;
+  color: #656c80;
   font-size: 11px;
 }
 
@@ -590,7 +652,7 @@ html.keyboard-nav .argo-welcome-actions button:focus-visible {
 .argo-message time {
   display: block;
   margin-top: 5px;
-  color: #9398a6;
+  color: #656c80;
   font-size: 10px;
   line-height: 1.3;
   text-align: right;
@@ -833,6 +895,83 @@ html.keyboard-nav .argo-compose textarea:focus-visible {
   stroke-linejoin: round;
 }
 
+/* Tooltips dos botões do chat: o texto vem do aria-label (o de expandir
+   muda sozinho com o estado). Só aparecem com hover (mouse) ou foco de teclado. */
+.argo-expand,
+.argo-close,
+.argo-send {
+  position: relative;
+}
+
+.argo-expand::after,
+.argo-close::after,
+.argo-send::after {
+  content: attr(aria-label);
+  content: attr(aria-label) / "";
+  position: absolute;
+  right: 0;
+  z-index: 6;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--argo-ink);
+  box-shadow: var(--shadow-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s;
+}
+
+/* No cabeçalho o tooltip abre para baixo, alinhado à direita do botão
+   (assim não ultrapassa a borda da tela no celular). */
+.argo-expand::after,
+.argo-close::after {
+  top: calc(100% + 8px);
+  transform: translateY(-4px);
+  /* centro do botão (37px), para anular a inclinação do hover */
+  transform-origin: calc(100% - 18.5px) -26.5px;
+}
+
+.argo-send::after {
+  bottom: calc(100% + 10px);
+  transform: translateY(4px);
+}
+
+.argo-expand:focus-visible::after,
+.argo-close:focus-visible::after,
+.argo-send:not(:disabled):focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .argo-expand:hover::after,
+  .argo-close:hover::after,
+  .argo-send:not(:disabled):hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  /* o botão gira 4° no hover; o tooltip gira ao contrário e fica reto */
+  .argo-expand:hover::after {
+    transform: rotate(-4deg);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .argo-close:hover::after {
+    transform: rotate(-4deg);
+  }
+}
+
 .argo-sr-only {
   position: absolute;
   width: 1px;
@@ -846,18 +985,16 @@ html.keyboard-nav .argo-compose textarea:focus-visible {
 }
 
 @media (max-width: 520px) {
+  .argo-widget {
+    --argo-launcher-right: 17px;
+    --argo-launcher-bottom: 17px;
+    --argo-help-gap: 14px;
+    --argo-mark-size: 40px;
+    --argo-mark-radius: 16px;
+  }
+
   .argo-expand {
     display: none;
-  }
-
-  .argo-launcher {
-    right: 17px;
-    bottom: 17px;
-  }
-
-  .argo-help {
-    right: 17px;
-    bottom: 89px;
   }
 
   .argo-panel {

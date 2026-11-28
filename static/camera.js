@@ -121,7 +121,7 @@ if (typeof module !== "undefined") module.exports = { classificarGesto };
     caixa.hidden = true;
     ctx.clearRect(0, 0, tela.width, tela.height);
     btn.textContent = "Ativar câmera";
-    btn.setAttribute("aria-pressed", "false");
+    delete btn.dataset.ativa;
     btn.disabled = false;
     candidato = atual = null;
     repeticoes = 0;
@@ -221,7 +221,7 @@ if (typeof module !== "undefined") module.exports = { classificarGesto };
     ativo = true;
     btn.disabled = false;
     btn.textContent = "Desativar câmera";
-    btn.setAttribute("aria-pressed", "true");
+    btn.dataset.ativa = "true"; // só para o estilo
     dizer("Câmera ligada. Aponte o indicador, abra a mão (parar) ou mostre o polegar para cima (confirmar).");
     laco();
   }

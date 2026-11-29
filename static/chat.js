@@ -40,6 +40,9 @@
     "Sou pequeno, mas tenho muito a contar!",
   ];
   const limiteCliquesAvatar = 4;
+  const intervaloAjudaInatividade = 300_000;
+  const intervaloFimDigitacao = 1_200;
+  const mensagemAjudaInatividade = "Precisa de uma mãozinha?";
   const timeFormatter = new Intl.DateTimeFormat("pt-BR", {
     hour: "2-digit",
     minute: "2-digit",
@@ -50,6 +53,11 @@
   let ultimaReacaoAvatar = null;
   let temporizadorReacaoAvatar = null;
   let temporizadorPosicaoBalao = null;
+  let temporizadorAjudaInatividade = null;
+  let temporizadorFimDigitacao = null;
+  let ajudaExibidaNestaAbertura = false;
+  let ajudaInatividadeVisivel = false;
+  let digitando = false;
   let temporizadorPiscada = null;
   let temporizadoresPiscada = [];
   let quadroPiscada = null;
@@ -58,8 +66,62 @@
   function ocultarReacaoAvatar() {
     window.clearTimeout(temporizadorReacaoAvatar);
     temporizadorReacaoAvatar = null;
+    ajudaInatividadeVisivel = false;
     widget.classList.remove("has-avatar-reaction");
     avatarReaction.textContent = "";
+  }
+
+  function cancelarAjudaInatividade() {
+    window.clearTimeout(temporizadorAjudaInatividade);
+    temporizadorAjudaInatividade = null;
+  }
+
+  function widgetVisivel() {
+    return (
+      !document.hidden &&
+      widget.classList.contains("is-open") &&
+      widget.getClientRects().length > 0 &&
+      panel.getClientRects().length > 0
+    );
+  }
+
+  function agendarAjudaInatividade() {
+    cancelarAjudaInatividade();
+    if (
+      ajudaExibidaNestaAbertura ||
+      enviando ||
+      digitando ||
+      !widgetVisivel()
+    ) return;
+
+    temporizadorAjudaInatividade = window.setTimeout(() => {
+      temporizadorAjudaInatividade = null;
+      if (
+        ajudaExibidaNestaAbertura ||
+        enviando ||
+        digitando ||
+        !widgetVisivel()
+      ) return;
+
+      ajudaExibidaNestaAbertura = true;
+      mostrarFalaAvatar(mensagemAjudaInatividade, true);
+    }, intervaloAjudaInatividade);
+  }
+
+  function registrarInteracaoWidget() {
+    if (ajudaInatividadeVisivel) ocultarReacaoAvatar();
+    agendarAjudaInatividade();
+  }
+
+  function registrarDigitacao() {
+    digitando = true;
+    window.clearTimeout(temporizadorFimDigitacao);
+    cancelarAjudaInatividade();
+    temporizadorFimDigitacao = window.setTimeout(() => {
+      temporizadorFimDigitacao = null;
+      digitando = false;
+      agendarAjudaInatividade();
+    }, intervaloFimDigitacao);
   }
 
   function posicionarBalaoAvatar() {
@@ -78,7 +140,8 @@
     temporizadorPosicaoBalao = window.setTimeout(posicionarBalaoAvatar, 260);
   }
 
-  function mostrarFalaAvatar(frase) {
+  function mostrarFalaAvatar(frase, ajudaInatividade = false) {
+    ajudaInatividadeVisivel = ajudaInatividade;
     avatarReaction.textContent = frase;
     widget.classList.add("has-avatar-reaction");
     posicionarBalaoAvatar();
@@ -196,6 +259,10 @@
 
   function abrirWidget() {
     atualizarNotificacao(false);
+    ajudaExibidaNestaAbertura = false;
+    digitando = false;
+    window.clearTimeout(temporizadorFimDigitacao);
+    temporizadorFimDigitacao = null;
     widget.classList.add("is-open");
     pararPiscadasAvatar();
     agendarPiscadaAvatar();
@@ -203,6 +270,7 @@
     launcher.setAttribute("aria-expanded", "true");
     panel.setAttribute("aria-hidden", "false");
     panel.inert = false;
+    agendarAjudaInatividade();
     window.requestAnimationFrame(() => input.focus());
   }
 
@@ -216,6 +284,10 @@
   }
 
   function fecharWidget(devolverFoco = true) {
+    cancelarAjudaInatividade();
+    window.clearTimeout(temporizadorFimDigitacao);
+    temporizadorFimDigitacao = null;
+    digitando = false;
     ocultarReacaoAvatar();
     widget.classList.remove("is-open");
     pararPiscadasAvatar();
@@ -289,6 +361,14 @@
   }
 
   launcher.addEventListener("click", abrirWidget);
+  widget.addEventListener("click", registrarInteracaoWidget);
+  widget.addEventListener("pointerdown", registrarInteracaoWidget);
+  widget.addEventListener("keydown", registrarInteracaoWidget);
+  widget.addEventListener("focusin", registrarInteracaoWidget);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) cancelarAjudaInatividade();
+    else agendarAjudaInatividade();
+  });
   avatarButton.addEventListener("click", () => {
     animarAvatar("clique");
     cliquesAvatar += 1;
@@ -317,6 +397,7 @@
   });
 
   input.addEventListener("input", () => {
+    registrarDigitacao();
     if (input.value.trim() && apresentacaoInicial.isConnected) {
       apresentacaoInicial.remove();
     }
@@ -347,6 +428,10 @@
     adicionarMensagem("user", mensagem);
     input.value = "";
     enviando = true;
+    cancelarAjudaInatividade();
+    window.clearTimeout(temporizadorFimDigitacao);
+    temporizadorFimDigitacao = null;
+    digitando = false;
     input.disabled = true;
     ajustarCampo();
     const respostaPendente = adicionarMensagem(
@@ -399,6 +484,7 @@
       input.disabled = false;
       ajustarCampo();
       if (widget.classList.contains("is-open")) input.focus();
+      agendarAjudaInatividade();
     }
   });
 

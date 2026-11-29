@@ -260,7 +260,7 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
 .argo-header {
   position: relative;
   top: auto;
-  z-index: auto;
+  z-index: 1;
   flex: none;
   min-height: 84px;
   display: flex;

@@ -2,7 +2,7 @@
 
 Site completo de apresentação e venda do **robô ARGOS**, controlado por gestos das mãos que apoia a terapia motora. O projeto é da startup fictícia **ARGOS**, de Teresina (PI), e inclui um assistente de Inteligência Artificial com persona própria, o **Argo**.
 
-Trabalho da 3ª avaliação (AV3) da disciplina **Desenvolvimento Web para IA**, do Curso Superior de Tecnologia em Inteligência Artificial (2º período, turno manhã) da Faculdade Estadual Piauí, Instituto de Tecnologia (PIT).
+Trabalho da 3ª avaliação (AV3) da disciplina **Desenvolvimento Web para IA**, do Curso Superior de Tecnologia em Inteligência Artificial (2º período, turno manhã) da Faculdade Estadual Piauí Instituto de Tecnologia (PIT).
 
 > Os produtos, os preços e a empresa são **fictícios**, criados para contextualizar o trabalho.
 

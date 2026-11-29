@@ -591,6 +591,38 @@ html.keyboard-nav .argo-widget textarea:focus-visible {
   white-space: pre-wrap;
 }
 
+.argo-retry {
+  min-height: 34px;
+  margin-top: 10px;
+  padding: 6px 11px;
+  border: 1px solid #ff5e4c;
+  border-radius: 10px;
+  background: #fff7f4;
+  color: #7d3027;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.argo-retry:hover:not(:disabled) {
+  background: #ffe5df;
+}
+
+.argo-retry:focus-visible {
+  outline: 2px solid #ff5e4c;
+  outline-offset: 2px;
+}
+
+.argo-retry:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.argo-retry[hidden] {
+  display: none;
+}
+
 .argo-suggestion-message p {
   margin-bottom: 10px;
 }

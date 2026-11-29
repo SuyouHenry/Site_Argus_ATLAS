@@ -424,6 +424,8 @@
     const mensagem = input.value.trim();
     if (!mensagem || enviando) return;
 
+    messages.querySelectorAll(".argo-retry").forEach((botao) => botao.remove());
+
     if (apresentacaoInicial.isConnected) apresentacaoInicial.remove();
     adicionarMensagem("user", mensagem);
     input.value = "";
@@ -439,6 +441,7 @@
       "Argô está preparando uma resposta",
     );
     const mensagemPendente = respostaPendente.closest(".argo-message");
+    const historicoTentativa = historico.slice();
     respostaPendente.classList.add("argo-sr-only");
     respostaPendente.setAttribute("role", "status");
     mensagemPendente.classList.add("argo-thinking");
@@ -458,34 +461,79 @@
       indicador.remove();
     }
 
-    try {
-      const resposta = await fetch(API + "/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensagem, historico }),
-      });
-      const dados = await resposta.json();
-      if (!resposta.ok) {
-        throw new Error(dados.erro || "Não consegui responder agora.");
-      }
-
-      concluirResposta(dados.resposta);
-      if (!widget.classList.contains("is-open")) {
-        atualizarNotificacao(true);
-      }
-      historico.push(
-        { role: "user", content: mensagem },
-        { role: "assistant", content: dados.resposta },
-      );
-    } catch (erro) {
-      concluirResposta(erro.message || "Não consegui responder agora.");
-    } finally {
-      enviando = false;
-      input.disabled = false;
-      ajustarCampo();
-      if (widget.classList.contains("is-open")) input.focus();
-      agendarAjudaInatividade();
+    function mensagemErroChat(codigo) {
+      if (codigo === "conexao") return "Ops! Não consegui me conectar agora. Que tal tentar novamente?";
+      if (codigo === "invalida") return "Ops! Recebi uma resposta incompleta. Você pode tentar novamente?";
+      if (codigo === "limite") return "Estou recebendo muitas mensagens agora. Tente novamente em alguns minutos.";
+      if (codigo === "servico") return "O assistente está temporariamente indisponível. Que tal tentar novamente?";
+      if (codigo === "resposta") return "Não consegui processar essa mensagem. Confira o texto e tente novamente.";
+      return "Ops! Não consegui responder agora. Que tal tentar novamente?";
     }
+
+    async function pedirRespostaChat() {
+      try {
+        const resposta = await fetch(API + "/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mensagem, historico: historicoTentativa }),
+        });
+        if (!resposta.ok) {
+          if (resposta.status === 429) throw { tipo: "limite" };
+          if (resposta.status >= 500) throw { tipo: "servico" };
+          throw { tipo: "resposta" };
+        }
+        let dados;
+        try {
+          dados = await resposta.json();
+        } catch {
+          throw { tipo: "invalida" };
+        }
+        if (!dados || typeof dados.resposta !== "string" || !dados.resposta.trim()) {
+          throw { tipo: "invalida" };
+        }
+
+        concluirResposta(dados.resposta.trim());
+        retry.remove();
+        if (!widget.classList.contains("is-open")) atualizarNotificacao(true);
+        historico.push(
+          { role: "user", content: mensagem },
+          { role: "assistant", content: dados.resposta.trim() },
+        );
+      } catch (erro) {
+        const tipo = erro?.tipo || "conexao";
+        concluirResposta(mensagemErroChat(tipo));
+        retry.hidden = false;
+        retry.disabled = false;
+      } finally {
+        enviando = false;
+        input.disabled = false;
+        ajustarCampo();
+        if (widget.classList.contains("is-open")) input.focus();
+        agendarAjudaInatividade();
+      }
+    }
+
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "argo-retry";
+    retry.textContent = "Tentar novamente";
+    retry.hidden = true;
+    retry.addEventListener("click", async () => {
+      if (enviando) return;
+      enviando = true;
+      cancelarAjudaInatividade();
+      retry.disabled = true;
+      retry.hidden = true;
+      respostaPendente.textContent = "Argô está preparando uma resposta";
+      respostaPendente.classList.add("argo-sr-only");
+      respostaPendente.setAttribute("role", "status");
+      mensagemPendente.classList.add("argo-thinking");
+      mensagemPendente.appendChild(indicador);
+      await pedirRespostaChat();
+    });
+    mensagemPendente.appendChild(retry);
+    await pedirRespostaChat();
+
   });
 
   const horarioInicial = messages.querySelector("[data-chat-time]");

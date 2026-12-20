@@ -187,6 +187,8 @@ async function carregarProdutos() {
       lista.appendChild(a);
       sel.add(new Option(p.nome + " – " + brl(p.preco_centavos), p.id));
     });
+    // avisa avaliacoes.js que os cards já estão na página
+    document.dispatchEvent(new CustomEvent("produtos:carregados", { detail: produtos }));
   } catch {
     lista.innerHTML =
       "<p>Não foi possível carregar os produtos. Confira se o servidor está rodando.</p>";

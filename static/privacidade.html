@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacidade e dados, ARGOS</title>
+    <meta
+      name="description"
+      content="Como o site da ARGOS trata a câmera, as contas, os pedidos, as mensagens e o assistente Argô."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="shortcut icon" type="image/svg+xml" href="argos-favicon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .priv { max-width: 820px; padding-block: 2.5rem 4rem; }
+      .priv h1 { margin-bottom: 0.4rem; }
+      .priv h2 { margin-top: 2.2rem; font-size: 1.5rem; }
+      .priv p, .priv li { color: var(--muted); max-width: none; }
+      .priv .tabela + p, .priv h2 + p { margin-top: 0.6rem; }
+      .priv main p:last-child, .priv > p:last-child { margin-top: 2rem; }
+      .priv ul { padding-left: 1.2rem; display: grid; gap: 0.4rem; }
+      .priv .resumo {
+        background: var(--paper);
+        border-left: 5px solid var(--blue);
+        border-radius: 0 var(--r) var(--r) 0;
+        padding: 1rem 1.2rem;
+        margin: 1.4rem 0;
+      }
+      .priv .resumo p { color: var(--ink); }
+      .priv .tabela { overflow-x: auto; margin-top: 1rem; }
+      .priv table { border-collapse: collapse; width: 100%; min-width: 560px; background: var(--paper); }
+      .priv th, .priv td { text-align: left; vertical-align: top; padding: 0.7rem 0.9rem; border: 1px solid var(--line); }
+      .priv th { background: var(--mint); color: var(--ink); }
+      .priv td { color: var(--ink); font-size: 0.98rem; }
+      .priv a { color: var(--blue); font-weight: 600; }
+      .priv .data { font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="index.html" aria-label="ARGOS, voltar ao início">ARGOS</a>
+        <nav aria-label="Principal">
+          <ul>
+            <li><a href="index.html">Voltar ao site</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+      <div class="wrap priv">
+        <h1>Privacidade e dados</h1>
+        <p class="data">Última atualização: 20 de dezembro de 2026</p>
+
+        <div class="resumo">
+          <p>
+            <strong>Resumo:</strong> o vídeo da câmera não sai do seu aparelho. Guardamos só o que você
+            digita nos formulários e na criação de conta. Sua senha nunca é guardada, apenas uma
+            versão embaralhada (hash) dela. Você pode pedir a exclusão dos seus dados quando quiser.
+          </p>
+        </div>
+
+        <h2>1. Sobre este site</h2>
+        <p>
+          O site da ARGOS é um projeto acadêmico de demonstração. A empresa, os produtos e os preços são
+          fictícios. Mesmo assim, os dados que você digita são guardados de verdade e tratados conforme
+          descrito aqui. Por isso, evite informar dados reais além dos necessários e <strong>não
+          escreva informações de saúde</strong> nos formulários nem no chat.
+        </p>
+
+        <h2>2. Câmera e gestos</h2>
+        <p>
+          A demonstração por câmera só funciona se você clicar em “Ativar câmera” e permitir o acesso no
+          navegador. O vídeo é processado no seu próprio aparelho pela biblioteca MediaPipe: ele não é
+          enviado, gravado nem guardado por nós. Ao ativar a câmera, o navegador baixa o código e o modelo
+          de reconhecimento de mãos de servidores da jsDelivr e do Google, que podem registrar o seu
+          endereço IP nessa requisição. Você pode desligar a câmera a qualquer momento ou usar os botões
+          de gesto, que não precisam dela.
+        </p>
+
+        <h2>3. Dados que guardamos</h2>
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr><th scope="col">Onde</th><th scope="col">O que é guardado</th><th scope="col">Para quê</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Formulário de contato</td>
+                <td>Nome, e-mail e mensagem</td>
+                <td>Responder você. A equipe também recebe um aviso por e-mail.</td>
+              </tr>
+              <tr>
+                <td>Pedido (fictício)</td>
+                <td>Nome, e-mail, produto e quantidade</td>
+                <td>Registrar o pedido de demonstração. A equipe recebe um aviso por e-mail.</td>
+              </tr>
+              <tr>
+                <td>Conta</td>
+                <td>Nome, e-mail e o hash da senha</td>
+                <td>Permitir entrar no site. A senha em si nunca é guardada.</td>
+              </tr>
+              <tr>
+                <td>Avaliações</td>
+                <td>Nota, comentário e a conta de quem avaliou</td>
+                <td>Mostrar a média e os comentários. Só o primeiro nome aparece para os visitantes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Cada registro também guarda a data e a hora em que foi criado. Não vendemos nem compartilhamos
+          esses dados para publicidade.
+        </p>
+
+        <h2>4. Assistente Argô (chat)</h2>
+        <ul>
+          <li>
+            O texto que você escreve e as mensagens recentes da conversa são enviados a um serviço de
+            inteligência artificial (Groq) para gerar a resposta.
+          </li>
+          <li>As conversas <strong>não são gravadas</strong> no nosso banco de dados.</li>
+          <li>
+            Para evitar abuso, o servidor conta quantas mensagens cada endereço IP envia em poucos minutos.
+            Essa contagem fica só na memória e não é guardada.
+          </li>
+          <li>O Argô pode errar. Ele não dá diagnóstico nem orientação médica.</li>
+        </ul>
+
+        <h2>5. Cookies e serviços de terceiros</h2>
+        <ul>
+          <li>
+            Usamos <strong>um cookie</strong>, o de sessão, criado quando você entra na conta. Ele é
+            necessário para o login, não pode ser lido por scripts da página (HttpOnly) e expira em 7 dias.
+          </li>
+          <li>Não usamos cookies de publicidade nem ferramentas de análise de visitantes.</li>
+          <li>
+            Serviços que participam do funcionamento: Render (hospedagem do site), Neon (banco de dados),
+            Resend (envio dos avisos por e-mail à equipe), Groq (respostas do Argô), Google Fonts (letras
+            do site), jsDelivr e Google (arquivos da câmera, só se você ativá-la).
+          </li>
+        </ul>
+
+        <h2>6. Segurança</h2>
+        <p>
+          A conexão com o site é criptografada (HTTPS), as senhas são guardadas com hash e sal, as
+          consultas ao banco são parametrizadas e há limite de tentativas de login por minuto. Nenhum
+          sistema é totalmente seguro, mas esses cuidados reduzem os riscos.
+        </p>
+
+        <h2>7. Por quanto tempo guardamos</h2>
+        <p>
+          Não há exclusão automática. Os dados ficam guardados até você pedir a remoção ou até o projeto
+          sair do ar.
+        </p>
+
+        <h2>8. Seus direitos</h2>
+        <p>
+          Pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode pedir confirmação de que
+          tratamos seus dados, acesso a eles, correção, exclusão, informação sobre com quem são
+          compartilhados e a retirada de um consentimento dado. Para isso, escreva para
+          <a href="mailto:argos.tech05@gmail.com">argos.tech05@gmail.com</a> informando o e-mail usado no
+          site. Hoje esses pedidos são atendidos manualmente pela equipe, pois ainda não há uma tela para
+          apagar a conta sozinho.
+        </p>
+
+        <h2>9. Mudanças neste texto</h2>
+        <p>
+          Se o site passar a coletar algo novo, esta página será atualizada e a data no topo mudará.
+        </p>
+
+        <p><a href="index.html">← Voltar ao site</a></p>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">© 2026 ARGOS · Teresina, Piauí</div>
+    </footer>
+  </body>
+</html>

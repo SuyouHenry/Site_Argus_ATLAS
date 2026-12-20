@@ -770,3 +770,22 @@
 .space-top-3 {
   margin-top: 3rem;
 }
+
+      /* links de privacidade */
+      footer .rodape-link {
+        color: #fff;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .nota-priv {
+        font-size: 0.9rem;
+        color: #c9d2e3;
+      }
+      .nota-priv a {
+        color: var(--amber);
+        font-weight: 600;
+      }
+      .nota a {
+        color: var(--blue);
+        font-weight: 600;
+      }

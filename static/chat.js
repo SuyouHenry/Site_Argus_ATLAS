@@ -412,10 +412,12 @@
 
   widget.querySelectorAll(".argo-chip").forEach((botao) => {
     botao.addEventListener("click", () => {
+      if (enviando) return;
       input.value = botao.textContent.trim();
       botao.closest(".argo-suggestion-message")?.remove();
       ajustarCampo();
-      input.focus();
+      // a sugestão já é a pergunta: envia direto, sem precisar clicar em enviar
+      form.requestSubmit();
     });
   });
 

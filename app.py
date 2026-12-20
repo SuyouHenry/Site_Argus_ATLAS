@@ -63,6 +63,15 @@ CREATE TABLE IF NOT EXISTS usuarios (
   senha_hash TEXT NOT NULL,     -- nunca a senha em texto puro
   criado_em TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS avaliacoes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  produto_id INTEGER NOT NULL REFERENCES produtos(id),
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id),
+  nota INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5),
+  comentario TEXT NOT NULL DEFAULT '',
+  criado_em TEXT DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (produto_id, usuario_id)  -- uma avaliação por pessoa em cada produto
+);
 CREATE INDEX IF NOT EXISTS idx_pedidos_produto
   ON pedidos(produto_id);
 """
@@ -93,6 +102,15 @@ CREATE TABLE IF NOT EXISTS usuarios (
   email TEXT NOT NULL UNIQUE,
   senha_hash TEXT NOT NULL,
   criado_em TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS avaliacoes (
+  id SERIAL PRIMARY KEY,
+  produto_id INTEGER NOT NULL REFERENCES produtos(id),
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id),
+  nota INTEGER NOT NULL CHECK (nota BETWEEN 1 AND 5),
+  comentario TEXT NOT NULL DEFAULT '',
+  criado_em TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE (produto_id, usuario_id)  -- uma avaliação por pessoa em cada produto
 );
 CREATE INDEX IF NOT EXISTS idx_pedidos_produto
   ON pedidos(produto_id);
@@ -143,8 +161,20 @@ def home():
 
 @app.get("/api/produtos")
 def produtos():
-    rows = get_db().execute("SELECT * FROM produtos ORDER BY id").fetchall()
-    return jsonify([dict(r) for r in rows])
+    # LEFT JOIN: produto sem avaliação continua na lista (media vira NULL e total 0)
+    rows = get_db().execute(
+        """SELECT p.id, p.nome, p.descricao, p.preco_centavos, p.tipo,
+                  CAST(AVG(a.nota) AS FLOAT) AS media, COUNT(a.id) AS total_avaliacoes
+           FROM produtos p LEFT JOIN avaliacoes a ON a.produto_id = p.id
+           GROUP BY p.id, p.nome, p.descricao, p.preco_centavos, p.tipo
+           ORDER BY p.id"""
+    ).fetchall()
+    lista = []
+    for r in rows:
+        item = dict(r)
+        item["media"] = round(item["media"], 1) if item["media"] is not None else None
+        lista.append(item)
+    return jsonify(lista)
 
 
 @app.post("/api/contato")
@@ -290,6 +320,80 @@ def minha_conta():
     """Exemplo de rota protegida: só responde para quem está logado."""
     u = g.usuario
     return jsonify(id=u["id"], nome=u["nome"], email=u["email"], criado_em=str(u["criado_em"]))
+
+
+# ---------------------------------------------------------------------------
+# Avaliações dos produtos (ler: qualquer visitante; avaliar: só quem está logado)
+# ---------------------------------------------------------------------------
+def resumo_avaliacoes(db, produto_id):
+    r = db.execute(
+        "SELECT CAST(AVG(nota) AS FLOAT) AS media, COUNT(*) AS total FROM avaliacoes WHERE produto_id = ?",
+        (produto_id,),
+    ).fetchone()
+    media = round(r["media"], 1) if r["media"] is not None else None
+    return {"media": media, "total": r["total"]}
+
+
+@app.get("/api/produtos/<int:produto_id>/avaliacoes")
+def listar_avaliacoes(produto_id):
+    db = get_db()
+    if not db.execute("SELECT 1 FROM produtos WHERE id = ?", (produto_id,)).fetchone():
+        return erro("Produto não encontrado.", 404)
+    linhas = db.execute(
+        """SELECT a.nota, a.comentario, a.criado_em, u.nome
+           FROM avaliacoes a JOIN usuarios u ON u.id = a.usuario_id
+           WHERE a.produto_id = ?
+           ORDER BY a.criado_em DESC, a.id DESC LIMIT 20""",
+        (produto_id,),
+    ).fetchall()
+    lista = [
+        {
+            "nota": r["nota"],
+            "comentario": r["comentario"],
+            # só o primeiro nome aparece, para proteger quem avaliou
+            "autor": (r["nome"].split() or ["Anônimo"])[0],
+            "criado_em": str(r["criado_em"]),
+        }
+        for r in linhas
+    ]
+    minha = None
+    u = usuario_atual()
+    if u:
+        m = db.execute(
+            "SELECT nota, comentario FROM avaliacoes WHERE produto_id = ? AND usuario_id = ?",
+            (produto_id, u["id"]),
+        ).fetchone()
+        minha = dict(m) if m else None
+    resp = jsonify(avaliacoes=lista, minha=minha, logado=u is not None, **resumo_avaliacoes(db, produto_id))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.post("/api/produtos/<int:produto_id>/avaliacoes")
+@limiter.limit("20 per minute")
+@login_obrigatorio
+def avaliar_produto(produto_id):
+    d = request.get_json(silent=True)
+    d = d if isinstance(d, dict) else {}
+    nota = d.get("nota")
+    comentario = str(d.get("comentario", "")).strip()
+    if isinstance(nota, bool) or not isinstance(nota, int) or not 1 <= nota <= 5:
+        return erro("A nota deve ser um número inteiro de 1 a 5.")
+    if len(comentario) > 500:
+        return erro("O comentário pode ter até 500 caracteres.")
+    db = get_db()
+    if not db.execute("SELECT 1 FROM produtos WHERE id = ?", (produto_id,)).fetchone():
+        return erro("Produto não encontrado.", 404)
+    # quem avalia de novo apenas atualiza a avaliação anterior (UNIQUE produto + usuário)
+    db.execute(
+        """INSERT INTO avaliacoes (produto_id, usuario_id, nota, comentario) VALUES (?,?,?,?)
+           ON CONFLICT (produto_id, usuario_id)
+           DO UPDATE SET nota = excluded.nota, comentario = excluded.comentario,
+                         criado_em = CURRENT_TIMESTAMP""",
+        (produto_id, g.usuario["id"], nota, comentario),
+    )
+    db.commit()
+    return jsonify(ok=True, **resumo_avaliacoes(db, produto_id))
 
 
 init_db()

@@ -98,7 +98,7 @@ O chat do site usa a rota `POST /api/chat` (arquivo `chatbot.py`), que envia a c
     └── argos-favicon.svg # Ícone da aba do navegador
 ```
 
-Sem `DATABASE_URL`, o arquivo `argos.db` (SQLite) é criado automaticamente na primeira execução. Com `DATABASE_URL`, as mesmas tabelas são criadas no PostgreSQL informado. Nos dois casos são as tabelas `produtos`, `pedidos`, `mensagens` e `usuarios`, mais os 3 produtos de demonstração.
+Sem `DATABASE_URL`, o arquivo `argos.db` (SQLite) é criado automaticamente na primeira execução. Com `DATABASE_URL`, as mesmas tabelas são criadas no PostgreSQL informado. Nos dois casos são as tabelas `produtos`, `pedidos`, `mensagens`, `usuarios` e `avaliacoes`, mais os 3 produtos de demonstração.
 
 ## 🚀 Instruções de instalação e execução
 
@@ -161,6 +161,8 @@ Abra **http://localhost:5000** no navegador. O Flask também serve o site da pas
 | POST | `/api/logout` | – | `{ok: true}` |
 | GET | `/api/eu` | – | Usuário logado ou `null` |
 | GET | `/api/minha-conta` | – | Dados do usuário logado; 401 se não houver login |
+| GET | `/api/produtos/<id>/avaliacoes` | – | Média, total e últimas avaliações do produto (mostra só o primeiro nome de quem avaliou); 404 se o produto não existe |
+| POST | `/api/produtos/<id>/avaliacoes` | `nota` (1 a 5), `comentario` (até 500) | Cria ou atualiza a avaliação de quem está logado (uma por produto); 401 sem login, 400 dados inválidos |
 
 ## ☁️ Publicação (Render)
 
